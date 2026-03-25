@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Blog — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>ScanRef blog</h1>
+    <p class="page-sub">Tips, stories, and updates from the ScanRef team.</p>
+</div>
+
+{% if posts %}
+<div class="blog-list">
+    {% for p in posts %}
+    <div class="blog-card">
+        <a href="{{ url_for('blog_post', slug=p.slug) }}" class="blog-title">{{ p.title }}</a>
+        <p class="blog-date">{{ p.created_at[:10] }}</p>
+        <p class="blog-excerpt">{{ p.body[:200] }}{% if p.body|length > 200 %}…{% endif %}</p>
+        <a href="{{ url_for('blog_post', slug=p.slug) }}" class="blog-read-more">Read more →</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="col-card">
+    <p class="card-sub">No blog posts yet — check back soon.</p>
+</div>
+{% endif %}
+{% endblock %}

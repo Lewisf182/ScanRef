@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ mention.business_name }} — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('influencer_dashboard') }}" class="back-link">← Dashboard</a>
+        <h1>{{ mention.business_name }}</h1>
+        <p class="page-sub">{{ mention.business_location }}</p>
+    </div>
+    <a href="{{ url_for('mention_qr_download', mention_id=mention.id) }}" class="btn btn-secondary">Download QR</a>
+</div>
+
+<!-- Stats -->
+<div class="stat-row">
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ total_scans }}</span>
+        <span class="stat-label">Total visits tracked</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ scan_breakdown.get('link', 0) }}</span>
+        <span class="stat-label">Via referral link</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ scan_breakdown.get('checkin', 0) }}</span>
+        <span class="stat-label">Via in-store QR</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ scan_breakdown.get('self_report', 0) }}</span>
+        <span class="stat-label">Self-reported</span>
+    </div>
+</div>
+
+<!-- Referral link -->
+<div class="detail-block">
+    <h2>Your referral link</h2>
+    <p class="block-sub">Add this to your video description, bio, or Linktree.</p>
+    <div class="link-display">
+        <span id="referral-url">{{ referral_url }}</span>
+        <button class="btn btn-copy btn-sm" onclick="copyLink()">Copy</button>
+    </div>
+    <p class="block-hint">Discount code shown to customers: <strong>{{ mention.discount_code }}</strong></p>
+</div>
+
+<!-- Business status -->
+<div class="detail-block">
+    <h2>Business status</h2>
+    {% if mention.business_claimed_by %}
+        <p><span class="badge badge-green">Registered</span> This business is on ScanRef. Customers who click your link will receive their discount code immediately.</p>
+    {% else %}
+        <p><span class="badge badge-grey">Not yet registered</span> This business hasn't joined ScanRef yet. Clicks are tracked, but no discount code is shown. Once they register and claim this profile, discounts will be live automatically.</p>
+    {% endif %}
+</div>
+
+<!-- Partnership -->
+<div class="detail-block">
+    <h2>Partnership</h2>
+    {% if campaign %}
+        {% if campaign.status == 'pending' %}
+            <p><span class="badge badge-yellow">Pending</span> A partnership request has been sent. Waiting for the other party to respond.</p>
+        {% elif campaign.status == 'active' %}
+            <p><span class="badge badge-green">Active</span> Partnership confirmed.
+            {% if campaign.commission_rate %} Agreed commission rate: <strong>{{ (campaign.commission_rate * 100)|int }}%</strong>.{% endif %}
+            </p>
+        {% elif campaign.status == 'rejected' %}
+            <p><span class="badge badge-red">Declined</span> This partnership request was declined.</p>
+        {% endif %}
+    {% elif mention.business_claimed_by %}
+        <p>No formal partnership yet. Request one to agree a commission rate with the business.</p>
+        <form method="POST" action="{{ url_for('campaign_request', mention_id=mention.id) }}" class="partnership-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-inline">
+                <div class="form-group">
+                    <label>Commission rate (%) <span class="label-hint">optional</span></label>
+                    <input type="number" name="commission_rate" min="1" max="50" step="1" placeholder="e.g. 10">
+                </div>
+                <div class="form-group">
+                    <label>Message <span class="label-hint">optional</span></label>
+                    <input type="text" name="notes" placeholder="Any notes for the business...">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Request partnership</button>
+        </form>
+    {% else %}
+        <p class="empty-note">Partnerships are only available once the business registers on ScanRef.</p>
+    {% endif %}
+</div>
+
+<script>
+function copyLink() {
+    const url = document.getElementById('referral-url').innerText;
+    navigator.clipboard.writeText(url).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.textContent = 'Copied';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+}
+</script>
+{% endblock %}

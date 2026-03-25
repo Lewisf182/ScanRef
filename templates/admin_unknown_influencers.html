@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Unknown Influencer Reports — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Unknown influencer reports</h1>
+    <p class="page-sub">These are handles customers entered when they couldn't find the influencer in the system. Use these to reach out and invite them to join ScanRef.</p>
+</div>
+
+{% if reports %}
+<div class="col-card" style="padding:0">
+    <table class="admin-table admin-table-full">
+        <thead>
+            <tr>
+                <th>Handle entered</th>
+                <th>At business</th>
+                <th>Source</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in reports %}
+        <tr>
+            <td><strong>{{ r.handle_entered }}</strong></td>
+            <td>{{ r.business_name or '—' }}</td>
+            <td>
+                {% if r.source == 'checkin' %}In-store scan
+                {% elif r.source == 'self_report' %}Self-reported
+                {% else %}{{ r.source }}{% endif %}
+            </td>
+            <td>{{ r.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="col-card">
+    <p class="card-sub">No unknown influencer reports yet.</p>
+</div>
+{% endif %}
+{% endblock %}

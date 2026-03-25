@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an account — ScanRef</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-card">
+        <a class="auth-logo" href="{{ url_for('home') }}">ScanRef</a>
+        <h1 class="auth-title">Create your account</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}{% for m in messages %}
+                <div class="flash">{{ m }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <div class="role-tabs" id="role-tabs">
+            <button type="button" class="role-tab {% if role == 'influencer' %}role-tab-active{% endif %}" data-role="influencer">Influencer</button>
+            <button type="button" class="role-tab {% if role == 'business' %}role-tab-active{% endif %}" data-role="business">Business</button>
+            <button type="button" class="role-tab {% if role == 'customer' %}role-tab-active{% endif %}" data-role="customer">Customer</button>
+        </div>
+
+        <form method="POST" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="role" id="role-input" value="{{ role }}">
+
+            <div class="form-group">
+                <label for="display_name" id="name-label">
+                    {% if role == 'business' %}Business name{% else %}Full name{% endif %}
+                </label>
+                <input type="text" id="display_name" name="display_name" required
+                       placeholder="{% if role == 'business' %}e.g. The Corner Café{% else %}e.g. Lewis Johnson{% endif %}">
+            </div>
+
+            <div class="form-group" id="handle-group" style="{% if role != 'influencer' %}display:none{% endif %}">
+                <label for="handle">Your @handle <span class="label-hint">(shown to customers)</span></label>
+                <input type="text" id="handle" name="handle" placeholder="e.g. @lewiscreates">
+            </div>
+
+            <div class="form-group" id="location-group" style="{% if role != 'business' %}display:none{% endif %}">
+                <label for="location">City / Area <span class="label-hint">required</span></label>
+                <input type="text" id="location" name="location" placeholder="e.g. Manchester City Centre">
+            </div>
+
+            <div class="form-group" id="address-group" style="{% if role != 'business' %}display:none{% endif %}">
+                <label for="address">Full address <span class="label-hint">optional</span></label>
+                <input type="text" id="address" name="address" placeholder="e.g. 12 Market Street, Manchester, M1 1AB">
+            </div>
+
+            <div class="form-group" id="website-group" style="{% if role != 'business' %}display:none{% endif %}">
+                <label for="website">Website <span class="label-hint">optional</span></label>
+                <input type="url" id="website" name="website" placeholder="https://yourcafe.co.uk">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="label-hint">(min. 8 characters)</span></label>
+                <input type="password" id="password" name="password" required minlength="8">
+            </div>
+
+            <div class="form-group consent-group">
+                <label class="consent-label">
+                    <input type="checkbox" name="consent_given" value="1" required>
+                    <span>I have read and agree to the <a href="{{ url_for('privacy') }}" target="_blank">Privacy Policy</a> and consent to my data being stored for referral tracking purposes.</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+                {% if role == 'influencer' %}Create influencer account
+                {% elif role == 'business' %}Register your business
+                {% elif role == 'customer' %}Create customer account
+                {% else %}Create account{% endif %}
+            </button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

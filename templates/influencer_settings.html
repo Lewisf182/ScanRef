@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Settings — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Account settings</h1>
+</div>
+
+<div class="settings-grid">
+    <div class="col-card">
+        <h2>Profile</h2>
+        <p class="card-sub">Update your name, handle, and how you appear to businesses and customers.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label>Display name</label>
+                <input type="text" name="display_name" value="{{ user.display_name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Your @handle <span class="label-hint">shown on discount pages</span></label>
+                <input type="text" name="handle" value="{{ user.handle or '' }}" placeholder="@yourhandle">
+            </div>
+
+            <h3 class="sub-section-title">Social accounts</h3>
+            <p class="card-sub">Add links to your social channels. Businesses can see these to contact you.</p>
+
+            <div id="socials-list">
+                {% for s in socials %}
+                <div class="social-row" data-index="{{ loop.index0 }}">
+                    <select name="social_platform" class="social-platform">
+                        {% for p in ['Instagram','TikTok','YouTube','Twitter/X','Facebook','LinkedIn','Other'] %}
+                            <option value="{{ p }}" {% if s.platform == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="social_handle" value="{{ s.handle }}" placeholder="@handle" class="social-handle">
+                    <input type="url" name="social_url" value="{{ s.url }}" placeholder="https://..." class="social-url">
+                    <button type="button" class="btn-remove-social" onclick="removeSocial(this)">Remove</button>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addSocial()" style="margin-bottom:1.5rem">+ Add social account</button>
+
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div>
+
+    <div class="col-card">
+        <h2>Account info</h2>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Email</span><span>{{ user.email }}</span></div>
+            <div class="info-row"><span class="info-label">Role</span><span>Influencer</span></div>
+            <div class="info-row"><span class="info-label">Joined</span><span>{{ user.created_at[:10] }}</span></div>
+        </div>
+        <div class="card-divider"></div>
+        <p class="card-sub">To request a copy of your data or to delete your account, <a href="{{ url_for('privacy') }}">see our Privacy Policy</a> for contact details.</p>
+    </div>
+</div>
+
+<template id="social-template">
+    <div class="social-row">
+        <select name="social_platform" class="social-platform">
+            {% for p in ['Instagram','TikTok','YouTube','Twitter/X','Facebook','LinkedIn','Other'] %}
+                <option value="{{ p }}">{{ p }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="social_handle" placeholder="@handle" class="social-handle">
+        <input type="url" name="social_url" placeholder="https://..." class="social-url">
+        <button type="button" class="btn-remove-social" onclick="removeSocial(this)">Remove</button>
+    </div>
+</template>
+{% endblock %}

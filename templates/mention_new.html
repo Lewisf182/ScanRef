@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}New mention — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create a mention</h1>
+    <p class="page-sub">Link a business you feature in your content to get a unique referral link.</p>
+</div>
+
+<div class="two-col">
+    <!-- Left: search for existing business -->
+    <div class="col-card">
+        <h2>Find a registered business</h2>
+        <p class="card-sub">Search for businesses already on ScanRef.</p>
+
+        <form method="POST" class="search-form">
+            <input type="hidden" name="action" value="search">
+            <div class="search-row">
+                <input type="text" name="query" value="{{ query }}" placeholder="Search by name..." class="search-input">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+
+        {% if businesses %}
+            <div class="search-results">
+                {% for b in businesses %}
+                    <form method="POST" class="select-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="select">
+                        <input type="hidden" name="business_id" value="{{ b.id }}">
+                        <div class="select-card">
+                            <div>
+                                <strong>{{ b.name }}</strong>
+                                <span class="card-location">{{ b.location }}</span>
+                                {% if b.claimed_by %}<span class="badge badge-green">Registered</span>{% else %}<span class="badge badge-grey">Unclaimed</span>{% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label>Discount code for customers</label>
+                                <input type="text" name="discount_code" placeholder="e.g. LEWIS10" required maxlength="20" class="code-input">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Select this business</button>
+                        </div>
+                    </form>
+                {% endfor %}
+            </div>
+        {% elif query %}
+            <p class="empty-note">No businesses found for "{{ query }}". Add it manually below.</p>
+        {% endif %}
+    </div>
+
+    <!-- Right: add new business -->
+    <div class="col-card">
+        <h2>Add a new business</h2>
+        <p class="card-sub">If the business isn't on ScanRef yet, add it here. They can claim it later.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="add_new">
+
+            <div class="form-group">
+                <label>Business name</label>
+                <input type="text" name="name" placeholder="e.g. The Corner Café" required>
+            </div>
+            <div class="form-group">
+                <label>City / Area</label>
+                <input type="text" name="location" placeholder="e.g. Manchester City Centre" required>
+            </div>
+            <div class="form-group">
+                <label>Discount code for customers <span class="label-hint">(you choose this)</span></label>
+                <input type="text" name="discount_code" placeholder="e.g. LEWIS10" required maxlength="20">
+            </div>
+            <button type="submit" class="btn btn-primary">Create mention</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your discount — ScanRef</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="scan-page">
+
+    <div class="scan-card">
+
+        <a class="scan-logo" href="{{ url_for('home') }}">ScanRef</a>
+
+        {% if is_registered %}
+            <p class="scan-via">Recommended by</p>
+            <p class="scan-influencer">{{ mention.influencer_handle or mention.influencer_name }}</p>
+            <p class="scan-business">at {{ mention.business_name }}, {{ mention.business_location }}</p>
+
+            <div class="discount-block">
+                <p class="discount-label">Your discount code</p>
+                <div class="discount-code" id="discount-code">{{ mention.discount_code }}</div>
+                <button class="btn btn-copy" onclick="copyCode()">Copy code</button>
+                <p class="discount-hint">Show this code at the till</p>
+            </div>
+
+        {% else %}
+            <p class="scan-via">Recommended by</p>
+            <p class="scan-influencer">{{ mention.influencer_handle or mention.influencer_name }}</p>
+            <p class="scan-business">at {{ mention.business_name }}, {{ mention.business_location }}</p>
+
+            <div class="passive-block">
+                <p class="passive-message">This visit has been logged.</p>
+                <p class="passive-sub">{{ mention.business_name }} is not yet registered with ScanRef — no discount is available yet. Watch this space.</p>
+            </div>
+        {% endif %}
+
+        {% if from_checkin %}
+            <p class="scan-source-note">Logged via in-store check-in</p>
+        {% endif %}
+
+        {% if not current_user.is_authenticated %}
+            <p class="scan-account-prompt">
+                <a href="{{ url_for('register', role='customer') }}">Create a free account</a> to track all your visits and discount codes in one place.
+            </p>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function copyCode() {
+            const code = document.getElementById('discount-code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.btn-copy');
+                btn.textContent = 'Copied';
+                btn.classList.add('btn-copied');
+                setTimeout(() => { btn.textContent = 'Copy code'; btn.classList.remove('btn-copied'); }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

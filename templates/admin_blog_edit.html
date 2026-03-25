@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if post %}Edit post{% else %}New post{% endif %} — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if post %}Edit post{% else %}New blog post{% endif %}</h1>
+</div>
+
+<div class="col-card" style="max-width:720px">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" value="{{ post.title if post else '' }}" required placeholder="e.g. How ScanRef helps local businesses grow">
+        </div>
+
+        <div class="form-group">
+            <label>Body <span class="label-hint">plain text or basic HTML</span></label>
+            <textarea name="body" rows="16" required placeholder="Write your post here…" style="font-family:monospace;font-size:.9rem">{{ post.body if post else '' }}</textarea>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:center;gap:.75rem">
+            <label style="margin-bottom:0;display:flex;align-items:center;gap:.5rem;cursor:pointer">
+                <input type="checkbox" name="published" value="1" {% if post and post.published %}checked{% endif %}>
+                Publish immediately
+            </label>
+        </div>
+
+        <div style="display:flex;gap:.75rem;margin-top:1rem">
+            <button type="submit" class="btn btn-primary">{% if post %}Save changes{% else %}Create post{% endif %}</button>
+            <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ business.name }}</h1>
+        <p class="page-sub">{{ business.location }}</p>
+    </div>
+    <a href="{{ url_for('business_qr_download') }}" class="btn btn-primary">Download in-store QR</a>
+</div>
+
+<!-- Summary stats -->
+<div class="stat-row">
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ total_scans }}</span>
+        <span class="stat-label">Total visits tracked</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ mentions|length }}</span>
+        <span class="stat-label">Influencers mentioning you</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ mentions|selectattr('campaign_id')|list|length }}</span>
+        <span class="stat-label">Active partnerships</span>
+    </div>
+</div>
+
+<!-- In-store QR info -->
+<div class="info-banner">
+    <div>
+        <strong>Your in-store QR code</strong>
+        <p>Display this at the counter. Customers scan it and select which influencer recommended them — so every visit gets attributed correctly.</p>
+    </div>
+    <a href="{{ url_for('business_qr_download') }}" class="btn btn-secondary btn-sm">Download QR</a>
+</div>
+
+<!-- Pending partnership requests -->
+{% if pending_campaigns %}
+<div class="section-block">
+    <h2 class="block-title">Partnership requests</h2>
+    {% for c in pending_campaigns %}
+        <div class="alert-card">
+            <div>
+                <strong>{{ c.influencer_name }}</strong>
+                {% if c.influencer_handle %}<span class="card-handle">{{ c.influencer_handle }}</span>{% endif %}
+                {% if c.commission_rate %}<span class="badge">{{ (c.commission_rate * 100)|int }}% commission requested</span>{% endif %}
+                {% if c.notes %}<p class="card-note">{{ c.notes }}</p>{% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('business_campaign_respond', campaign_id=c.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button name="action" value="approve" class="btn btn-primary btn-sm">Approve</button>
+                <button name="action" value="reject" class="btn btn-ghost btn-sm">Decline</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Influencer traffic table -->
+<div class="section-block">
+    <h2 class="block-title">Influencer traffic</h2>
+    <p class="block-sub">Social links are shown so you can reach out directly to influencers driving your traffic.</p>
+
+    {% if mentions %}
+        {% for m in mentions %}
+        {% set socials = (m.influencer_socials | from_json) if m.influencer_socials else [] %}
+        <div class="influencer-traffic-card">
+            <div class="itc-header">
+                <div class="itc-identity">
+                    <span class="itc-name">{{ m.influencer_name }}</span>
+                    {% if m.influencer_handle %}<span class="inf-handle">{{ m.influencer_handle }}</span>{% endif %}
+                </div>
+                <div class="itc-stats">
+                    <span class="stat-pill">{{ m.scan_count }} visits</span>
+                    {% if m.campaign_id %}
+                        <span class="badge badge-green">Partnership</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="itc-detail">
+                <span>Discount code: <code class="code-tag">{{ m.discount_code }}</code></span>
+                {% if socials %}
+                <span class="itc-socials">
+                    Contact via:
+                    {% for s in socials %}
+                        {% if s.url %}
+                            <a href="{{ s.url }}" target="_blank" rel="noopener" class="social-link-pill">{{ s.platform }}{% if s.handle %} {{ s.handle }}{% endif %}</a>
+                        {% else %}
+                            <span class="social-link-pill">{{ s.platform }}{% if s.handle %} {{ s.handle }}{% endif %}</span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+                {% else %}
+                    <span class="text-muted">No social links added yet</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>No influencers are tracking traffic to your business yet.</p>
+            <p class="empty-hint">When an influencer creates a mention of your business, they will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

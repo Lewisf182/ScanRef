@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check in at {{ business.name }} — ScanRef</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="scan-page">
+
+    <div class="scan-card">
+        <a class="scan-logo" href="{{ url_for('home') }}">ScanRef</a>
+
+        <h1 class="checkin-title">Welcome to<br>{{ business.name }}</h1>
+        <p class="checkin-sub">{{ business.location }}</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}{% for m in messages %}
+                <div class="flash">{{ m }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        {% if influencers %}
+            <p class="checkin-prompt">Who recommended you here?</p>
+            <form method="POST">
+                <div class="influencer-list">
+                    {% for inf in influencers %}
+                        <button type="submit" name="mention_id" value="{{ inf.mention_id }}" class="influencer-btn">
+                            <span class="inf-name">{{ inf.display_name }}</span>
+                            {% if inf.handle %}<span class="inf-handle">{{ inf.handle }}</span>{% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
+            </form>
+        {% else %}
+            <p class="checkin-empty">No influencers are currently linked to this business on ScanRef.</p>
+            <p class="checkin-empty-hint">You can still <a href="{{ url_for('self_checkin') }}">log your visit manually</a>.</p>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Newsletter — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Newsletter drafts</h1>
+    <a href="{{ url_for('admin_newsletter_new') }}" class="btn btn-primary">+ New draft</a>
+</div>
+
+<p class="card-sub" style="margin-bottom:1.5rem">Drafts are saved here. Sending is coming in Phase 2 — connect your email provider (e.g. Mailchimp or SendGrid) to activate sending.</p>
+
+{% if drafts %}
+<div class="col-card" style="padding:0">
+    <table class="admin-table admin-table-full">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Audience</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for d in drafts %}
+        <tr>
+            <td>{{ d.subject }}</td>
+            <td><span class="role-pill">{{ d.audience }}</span></td>
+            <td>
+                {% if d.status == 'sent' %}
+                    <span class="badge badge-green">Sent</span>
+                {% else %}
+                    <span class="badge">Draft</span>
+                {% endif %}
+            </td>
+            <td>{{ d.created_at[:10] }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin_newsletter_delete', draft_id=d.id) }}" style="display:inline" onsubmit="return confirm('Delete this draft?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="col-card">
+    <p class="card-sub">No newsletter drafts yet. <a href="{{ url_for('admin_newsletter_new') }}">Create your first draft →</a></p>
+</div>
+{% endif %}
+{% endblock %}

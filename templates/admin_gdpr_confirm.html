@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Delete User — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete user account</h1>
+</div>
+
+<div class="col-card" style="max-width:540px">
+    <p style="margin-bottom:1rem">You are about to permanently anonymise the following account to fulfil a <strong>Right to be Forgotten</strong> request:</p>
+
+    <div class="info-list" style="margin-bottom:1.5rem">
+        <div class="info-row"><span class="info-label">Name</span><span>{{ user.display_name }}</span></div>
+        <div class="info-row"><span class="info-label">Email</span><span>{{ user.email }}</span></div>
+        <div class="info-row"><span class="info-label">Role</span><span>{{ user.role }}</span></div>
+        <div class="info-row"><span class="info-label">User ID</span><span>{{ user.id }}</span></div>
+    </div>
+
+    <div class="alert alert-warning" style="margin-bottom:1.5rem">
+        <strong>What will happen:</strong>
+        <ul style="margin:.5rem 0 0 1.25rem;padding:0">
+            <li>Their name will be replaced with "Deleted User"</li>
+            <li>Their email address will be anonymised</li>
+            <li>Their password will be cleared — they will not be able to log in</li>
+            <li>Any scans linked to their account will be unlinked (counts are preserved)</li>
+            <li>This action cannot be undone</li>
+        </ul>
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:flex;gap:.75rem">
+            <button type="submit" class="btn btn-danger">Confirm deletion</button>
+            <a href="{{ url_for('admin_users') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

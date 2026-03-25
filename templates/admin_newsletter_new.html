@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}New Newsletter Draft — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>New newsletter draft</h1>
+</div>
+
+<div class="col-card" style="max-width:720px">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label>Subject line</label>
+            <input type="text" name="subject" required placeholder="e.g. This month's influencer highlights">
+        </div>
+
+        <div class="form-group">
+            <label>Audience</label>
+            <select name="audience">
+                <option value="all">Everyone</option>
+                <option value="influencers">Influencers only</option>
+                <option value="businesses">Businesses only</option>
+                <option value="customers">Customers only</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Body <span class="label-hint">plain text or basic HTML</span></label>
+            <textarea name="body" rows="14" required placeholder="Write your newsletter here…" style="font-family:monospace;font-size:.9rem"></textarea>
+        </div>
+
+        <p class="card-sub">Remember to include an unsubscribe note at the bottom of your newsletter, e.g. "To unsubscribe, reply to this email with 'unsubscribe'."</p>
+
+        <div style="display:flex;gap:.75rem;margin-top:1rem">
+            <button type="submit" class="btn btn-primary">Save draft</button>
+            <a href="{{ url_for('admin_newsletter') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

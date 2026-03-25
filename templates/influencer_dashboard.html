@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="page-sub">{{ current_user.handle or current_user.display_name }}</p>
+    </div>
+    <a href="{{ url_for('mention_new') }}" class="btn btn-primary">+ New mention</a>
+</div>
+
+<!-- Summary stats -->
+<div class="stat-row">
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ total_scans }}</span>
+        <span class="stat-label">Total visits tracked</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ mentions|length }}</span>
+        <span class="stat-label">Active mentions</span>
+    </div>
+    <div class="stat-card stat-card-inline">
+        <span class="stat-number">{{ mentions|selectattr('campaign_id')|list|length }}</span>
+        <span class="stat-label">Formalised partnerships</span>
+    </div>
+</div>
+
+<!-- Pending partnership requests -->
+{% if pending_campaigns %}
+<div class="section-block">
+    <h2 class="block-title">Pending partnership requests</h2>
+    {% for c in pending_campaigns %}
+        <div class="alert-card">
+            <div>
+                <strong>{{ c.business_name }}</strong>, {{ c.business_location }}
+                {% if c.commission_rate %}<span class="badge">{{ (c.commission_rate * 100)|int }}% commission</span>{% endif %}
+                {% if c.notes %}<p class="card-note">{{ c.notes }}</p>{% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('influencer_campaign_respond', campaign_id=c.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button name="action" value="approve" class="btn btn-primary btn-sm">Approve</button>
+                <button name="action" value="reject" class="btn btn-ghost btn-sm">Decline</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Mentions list -->
+<div class="section-block">
+    <h2 class="block-title">Your mentions</h2>
+
+    {% if mentions %}
+        <div class="mentions-table">
+            <div class="table-header">
+                <span>Business</span>
+                <span>Location</span>
+                <span>Total visits</span>
+                <span>Breakdown</span>
+                <span>Status</span>
+                <span></span>
+            </div>
+            {% for m in mentions %}
+                <div class="table-row">
+                    <span class="row-main">{{ m.business_name }}</span>
+                    <span class="row-secondary">{{ m.business_location }}</span>
+                    <span class="row-count">{{ m.scan_count }}</span>
+                    <span class="scan-breakdown">
+                        <span class="breakdown-item" title="From your referral link">
+                            <span class="breakdown-dot dot-link"></span>{{ m.link_count or 0 }} link
+                        </span>
+                        <span class="breakdown-item" title="In-store QR scan">
+                            <span class="breakdown-dot dot-checkin"></span>{{ m.checkin_count or 0 }} in-store
+                        </span>
+                        <span class="breakdown-item" title="Customer self-reported">
+                            <span class="breakdown-dot dot-self"></span>{{ m.self_report_count or 0 }} self-reported
+                        </span>
+                    </span>
+                    <span>
+                        {% if m.business_claimed_by %}
+                            <span class="badge badge-green">Registered</span>
+                        {% else %}
+                            <span class="badge badge-grey">Unregistered</span>
+                        {% endif %}
+                        {% if m.campaign_id %}
+                            <span class="badge badge-blue">Partnership</span>
+                        {% endif %}
+                    </span>
+                    <span><a href="{{ url_for('mention_detail', mention_id=m.id) }}" class="table-link">View</a></span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>You haven't created any mentions yet.</p>
+            <a href="{{ url_for('mention_new') }}" class="btn btn-primary">Create your first mention</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Log a visit — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Log a visit</h1>
+    <p class="page-sub">Visited a business because an influencer recommended it? Log it here and give them the credit.</p>
+</div>
+
+<!-- Step 1: search -->
+<div class="checkin-steps">
+    <div class="checkin-step {% if not selected_business %}checkin-step-active{% endif %}">
+        <h2 class="step-title">1. Find the business</h2>
+        <form method="POST" class="search-form">
+            <input type="hidden" name="action" value="search">
+            <div class="search-row">
+                <input type="text" name="query" value="{{ query }}" placeholder="Search by business name..." class="search-input" autofocus>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+
+        {% if businesses %}
+            <div class="search-results">
+                {% for b in businesses %}
+                    <form method="POST">
+                        <input type="hidden" name="action" value="select_business">
+                        <input type="hidden" name="business_id" value="{{ b.id }}">
+                        <button type="submit" class="result-btn">
+                            <span class="result-name">{{ b.name }}</span>
+                            <span class="result-location">{{ b.location }}</span>
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% elif query %}
+            <p class="empty-note">No businesses found for "{{ query }}".</p>
+        {% endif %}
+    </div>
+
+    <!-- Step 2: select influencer -->
+    {% if selected_business %}
+    <div class="checkin-step checkin-step-active">
+        <h2 class="step-title">2. Who sent you?</h2>
+        <p class="step-sub">Visiting <strong>{{ selected_business.name }}</strong>, {{ selected_business.location }}</p>
+
+        {% if influencers %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="confirm">
+                <div class="influencer-list">
+                    {% for inf in influencers %}
+                        <button type="submit" name="mention_id" value="{{ inf.mention_id }}" class="influencer-btn">
+                            <span class="inf-name">{{ inf.display_name }}</span>
+                            {% if inf.handle %}<span class="inf-handle">{{ inf.handle }}</span>{% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
+            </form>
+
+            <p class="card-sub" style="margin-top:1.25rem">Don't see them? <a href="#influencer-search" onclick="document.getElementById('influencer-search').style.display='block';this.parentElement.style.display='none'">Search for a different influencer</a></p>
+        {% endif %}
+
+        <!-- Influencer search (shown when no linked influencers, or via link above) -->
+        <div id="influencer-search" {% if influencers %}style="display:none"{% endif %}>
+            {% if not influencers %}
+                <p class="empty-note" style="margin-bottom:1rem">No influencers are currently linked to {{ selected_business.name }} on ScanRef.</p>
+                <p class="step-sub">Search for your influencer below:</p>
+            {% endif %}
+
+            <form method="POST" class="search-form" style="margin-bottom:1rem">
+                <input type="hidden" name="action" value="search_influencer">
+                <input type="hidden" name="business_id" value="{{ selected_business.id }}">
+                <div class="search-row">
+                    <input type="text" name="inf_query" value="{{ inf_query }}" placeholder="Search by name or @handle..." class="search-input">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </form>
+
+            {% if all_influencers %}
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="confirm">
+                    <div class="influencer-list">
+                        {% for inf in all_influencers %}
+                            <button type="submit" name="mention_id" value="{{ inf.mention_id }}" class="influencer-btn">
+                                <span class="inf-name">{{ inf.display_name }}</span>
+                                {% if inf.handle %}<span class="inf-handle">{{ inf.handle }}</span>{% endif %}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </form>
+            {% elif inf_query %}
+                <p class="empty-note">No influencers found for "{{ inf_query }}".</p>
+            {% endif %}
+
+            <!-- Unknown handle fallback -->
+            <div class="unknown-handle-box" style="margin-top:1.5rem">
+                <p class="step-sub">Still can't find them? Enter their handle and we'll note it for review:</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="confirm_unknown">
+                    <input type="hidden" name="business_id" value="{{ selected_business.id }}">
+                    <div class="search-row">
+                        <input type="text" name="unknown_handle" placeholder="e.g. @lewiscreates" class="search-input" required>
+                        <button type="submit" class="btn btn-outline">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

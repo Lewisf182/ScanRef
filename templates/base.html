@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ScanRef{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="nav-logo" href="{{ url_for('home') }}">ScanRef</a>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'influencer' %}
+                    <a href="{{ url_for('influencer_dashboard') }}" class="{% if 'influencer_dashboard' in request.endpoint %}nav-active{% endif %}">Dashboard</a>
+                    <a href="{{ url_for('mention_new') }}" class="{% if request.endpoint == 'mention_new' %}nav-active{% endif %}">+ New Mention</a>
+                    <a href="{{ url_for('influencer_settings') }}" class="{% if request.endpoint == 'influencer_settings' %}nav-active{% endif %}">Settings</a>
+                {% elif current_user.role == 'business' %}
+                    <a href="{{ url_for('business_dashboard') }}" class="{% if 'business_dashboard' in request.endpoint %}nav-active{% endif %}">Dashboard</a>
+                    <a href="{{ url_for('business_claim') }}" class="{% if request.endpoint == 'business_claim' %}nav-active{% endif %}">Claim a Business</a>
+                    <a href="{{ url_for('business_settings') }}" class="{% if request.endpoint == 'business_settings' %}nav-active{% endif %}">Settings</a>
+                {% elif current_user.role == 'customer' %}
+                    <a href="{{ url_for('customer_dashboard') }}" class="{% if request.endpoint == 'customer_dashboard' %}nav-active{% endif %}">My Visits</a>
+                    <a href="{{ url_for('self_checkin') }}" class="{% if request.endpoint == 'self_checkin' %}nav-active{% endif %}">Log a Visit</a>
+                {% elif current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}nav-active{% endif %}">Overview</a>
+                    <a href="{{ url_for('admin_users') }}" class="{% if 'admin_user' in request.endpoint %}nav-active{% endif %}">Users</a>
+                    <a href="{{ url_for('admin_claims') }}" class="{% if 'admin_claim' in request.endpoint %}nav-active{% endif %}">Claims</a>
+                    <a href="{{ url_for('admin_blog') }}" class="{% if 'admin_blog' in request.endpoint %}nav-active{% endif %}">Blog</a>
+                    <a href="{{ url_for('admin_newsletter') }}" class="{% if 'admin_newsletter' in request.endpoint %}nav-active{% endif %}">Newsletter</a>
+                {% endif %}
+                <span class="nav-user">{{ current_user.display_name }}</span>
+                <a href="{{ url_for('logout') }}" class="nav-signout">Sign out</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}nav-active{% endif %}">Sign in</a>
+                <a href="{{ url_for('register') }}" class="btn btn-sm">Get started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

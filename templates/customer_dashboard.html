@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My visits — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My visits</h1>
+    <p class="page-sub">Every business you've visited through a ScanRef referral or check-in.</p>
+</div>
+
+{% if visits %}
+    <div class="visits-list">
+        {% for v in visits %}
+            <div class="visit-card">
+                <div class="visit-info">
+                    <strong class="visit-business">{{ v.business_name }}</strong>
+                    <span class="visit-location">{{ v.business_location }}</span>
+                    <span class="visit-via">via {{ v.influencer_name }}</span>
+                </div>
+                <div class="visit-right">
+                    <code class="code-tag">{{ v.discount_code }}</code>
+                    <span class="visit-date">{{ v.scanned_at[:10] }}</span>
+                    <span class="visit-source">
+                        {% if v.source == 'link' %}Link click
+                        {% elif v.source == 'checkin' %}In-store scan
+                        {% else %}Self-reported{% endif %}
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No visits recorded yet.</p>
+        <p class="empty-hint">Click an influencer's referral link, scan an in-store QR code, or <a href="{{ url_for('self_checkin') }}">log a visit manually</a> to see your history here.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Blog — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Blog posts</h1>
+    <a href="{{ url_for('admin_blog_new') }}" class="btn btn-primary">+ New post</a>
+</div>
+
+{% if posts %}
+<div class="col-card" style="padding:0">
+    <table class="admin-table admin-table-full">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in posts %}
+        <tr>
+            <td>
+                {{ p.title }}
+                {% if p.published %}
+                <a href="{{ url_for('blog_post', slug=p.slug) }}" class="text-muted" target="_blank" style="font-size:.8rem;margin-left:.5rem">View →</a>
+                {% endif %}
+            </td>
+            <td>
+                {% if p.published %}
+                    <span class="badge badge-green">Published</span>
+                {% else %}
+                    <span class="badge">Draft</span>
+                {% endif %}
+            </td>
+            <td>{{ p.created_at[:10] }}</td>
+            <td>
+                <a href="{{ url_for('admin_blog_edit', post_id=p.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                <form method="POST" action="{{ url_for('admin_blog_delete', post_id=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this post?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="col-card">
+    <p class="card-sub">No blog posts yet. <a href="{{ url_for('admin_blog_new') }}">Create the first one →</a></p>
+</div>
+{% endif %}
+{% endblock %}

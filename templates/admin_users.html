@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Users — Admin — ScanRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Users</h1>
+</div>
+
+<form method="GET" class="search-bar" style="margin-bottom:1.5rem">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name or email…" class="search-input">
+    <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    {% if query %}<a href="{{ url_for('admin_users') }}" class="btn btn-sm" style="margin-left:.5rem">Clear</a>{% endif %}
+</form>
+
+{% if users %}
+<div class="col-card" style="padding:0">
+    <table class="admin-table admin-table-full">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+        <tr {% if u.deleted %}class="row-deleted"{% endif %}>
+            <td>{{ u.display_name }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="role-pill role-{{ u.role }}">{{ u.role }}</span></td>
+            <td>{{ u.created_at[:10] }}</td>
+            <td>{% if u.deleted %}<span class="text-muted">Deleted</span>{% else %}Active{% endif %}</td>
+            <td>
+                <a href="{{ url_for('admin_gdpr_sar', user_id=u.id) }}" class="btn btn-sm btn-outline" target="_blank">SAR export</a>
+                {% if not u.deleted and u.id != current_user.id %}
+                <a href="{{ url_for('admin_gdpr_delete', user_id=u.id) }}" class="btn btn-sm btn-danger">Delete</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="card-sub">No users found{% if query %} matching "{{ query }}"{% endif %}.</p>
+{% endif %}
+{% endblock %}
